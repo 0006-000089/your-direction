@@ -101,6 +101,11 @@ body.home #home{opacity:1;transform:none;pointer-events:auto}
 .app i{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.22)}
 .app svg{width:28px;height:28px}
 .hs-nav{position:absolute;bottom:max(12px,calc(env(safe-area-inset-bottom) + 4px));left:50%;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:rgba(255,255,255,.7)}
+/* 버튼 누름: 원 UI처럼 모양 안쪽만 살짝 어두워짐 (글자는 그대로) */
+.pill,.gpill{-webkit-user-select:none;user-select:none;transition:background .2s,color .2s,box-shadow .18s ease}
+.pill.pressed{box-shadow:inset 0 0 0 999px rgba(0,0,0,.16)}
+.gpill.pressed{box-shadow:inset 0 0 0 999px rgba(255,255,255,.12)}
+body.light .gpill.pressed{box-shadow:inset 0 0 0 999px rgba(0,0,0,.1)}
 </style>
 </head>
 <body>
@@ -197,6 +202,10 @@ function drawTrace(){tx.clearRect(0,0,innerWidth,innerHeight);tx.lineCap='round'
 const dotsEl=new Map();
 function touchOn(id,x,y){let d=dotsEl.get(id);if(!d){d=document.createElement('div');d.className='touch';document.body.appendChild(d);dotsEl.set(id,d)}d.classList.remove('out');d.style.left=x+'px';d.style.top=y+'px'}
 function touchOff(id){const d=dotsEl.get(id);if(!d)return;dotsEl.delete(id);d.classList.add('out');setTimeout(()=>d.remove(),260)}
+// 버튼을 누를 때도 손가락 자리 표시 + 누름 음영
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.add('pressed');if(e.target!==cv&&b)touchOn('b'+e.pointerId,e.clientX,e.clientY)},true);
+const relB=e=>{document.querySelectorAll('button.pressed').forEach(b=>b.classList.remove('pressed'));touchOff('b'+e.pointerId)};
+document.addEventListener('pointerup',relB,true);document.addEventListener('pointercancel',relB,true);
 
 // ---------- 아이콘 ----------
 const IC={
