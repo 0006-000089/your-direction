@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>당신의 방향</title>
+<meta name="claude:search" content="Galaxy first-boot setup prototype. 갤럭시 첫 설정 흐름에 방향 설정 단계를 더한 시제품입니다. 환영합니다, 약관 동의 다음에 화살표 없이 좌우로 밀고, 위아래로 밀고, 두 손가락으로 확대해 보게 한 뒤 그 사람이 움직인 방향을 기기의 방향으로 저장합니다. 우주 입자 배경, 손가락 터치 표시, 삼성 원 UI 스타일 버튼.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#F2F1FA;--dim:#A3A1BF;--faint:#6E6B94;--blue:#3E8BFF;--body:#6FE3FF;--bg:#0d0b26;
+ --font:"SamsungOne","Samsung One","SamsungOneKorean","Roboto","Noto Sans KR",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow:hidden;word-break:keep-all;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#c:active{cursor:grabbing}
+#trace{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(var(--bg) 0%,#0d0b26cc 18%,#0d0b2600 40%,#0d0b2600 72%,#0d0b26e6 100%)}
+#note{position:fixed;top:max(8px,env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:10px;color:#4c4a70;pointer-events:none;letter-spacing:.02em}
+/* One UI 스타일 상단 */
+#head{position:fixed;left:0;right:0;top:calc(max(28px,env(safe-area-inset-top)) + 7vh);padding:0 28px;text-align:center;pointer-events:none}
+#icon{min-height:34px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:18px;color:var(--blue)}
+#icon.tall{height:46px}
+#icon svg{display:block}
+#title{font-size:clamp(24px,6.6vw,30px);font-weight:500;line-height:1.32;letter-spacing:-.01em;transition:opacity .3s}
+#desc{font-size:14px;color:var(--dim);margin-top:12px;line-height:1.5;transition:opacity .3s}
+/* 가운데 단어 */
+#word{position:fixed;left:50%;top:50%;font-size:clamp(21px,6.2vw,28px);font-weight:500;font-family:"Noto Sans KR",var(--font);letter-spacing:-.02em;white-space:nowrap;pointer-events:none;will-change:transform,opacity;text-shadow:0 0 24px var(--bg);visibility:hidden;transform:translate(-50%,-50%)}
+#word b{font-weight:700;font-size:1.32em;letter-spacing:-.03em}
+#word.fadein{animation:fadein .45s ease-out both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+#checks{position:fixed;left:50%;top:63%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:92vw}
+.chk{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:10px;background:rgba(120,118,140,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:13.5px;font-weight:400;color:#F2F1FA;white-space:nowrap;max-width:100%;transition:opacity .45s ease,transform .45s ease}
+.chk svg{width:13px;height:13px;flex:none}
+.chk.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.35) both}
+.chk.out{opacity:0!important;transform:translateY(-4px) scale(.96)}
+@keyframes pop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+#hint{position:fixed;left:50%;top:57%;transform:translateX(-50%);font-size:13px;color:var(--dim);pointer-events:none;text-align:center;width:88%;min-height:1.5em}
+/* 하단 바 */
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:12px 18px max(22px,calc(env(safe-area-inset-bottom) + 12px))}
+.tbtn{background:none;border:0;color:var(--ink);font:500 15px var(--font);min-height:44px;padding:0 10px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.tbtn svg{width:22px;height:22px}
+.pill{background:var(--blue);color:#fff;border:0;border-radius:999px;min-height:40px;min-width:78px;padding:0 20px;font:700 14.5px var(--font);cursor:pointer;transition:background .2s,color .2s}
+.pill:disabled{background:#24224a;color:#5f5c88;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid var(--body);outline-offset:3px}
+/* 환영 */
+#welcome{position:fixed;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 56px);display:none;flex-direction:column;align-items:center;gap:22px}
+#langWrap{position:relative}
+#lang{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--ink);font:500 16px var(--font);padding:6px 26px 6px 6px;cursor:pointer}
+#lang option{background:#1b1940;color:var(--ink)}
+#langWrap::after{content:'';position:absolute;right:6px;top:50%;width:0;height:0;border:5px solid transparent;border-top-color:var(--ink);transform:translateY(-25%);pointer-events:none}
+#welcome .pill,#agreeWrap .pill{min-width:200px}
+#agreeWrap{position:fixed;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 56px);display:none;justify-content:center}
+#links{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;font-size:13px;color:var(--dim)}
+/* 약관 */
+#terms{position:fixed;left:50%;top:29%;transform:translateX(-50%);width:min(340px,86vw);display:none;flex-direction:column;gap:2px}
+#terms label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer;font-size:14px;line-height:1.4}
+#terms label small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+#terms label b{display:block;font-weight:500;color:var(--blue);font-size:12px;margin-top:4px;text-decoration:underline}
+#terms input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--faint);flex:none;margin:0;display:grid;place-items:center;cursor:pointer}
+#terms input:checked{background:var(--blue);border-color:var(--blue)}
+#terms input:checked::after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+#terms hr{border:0;border-top:1px solid #2b2950;margin:6px 0;width:100%}
+/* 결과 */
+#card{position:fixed;left:50%;top:31%;transform:translateX(-50%);width:min(340px,86vw);display:none}
+#card ul{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
+#card li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:16px}
+#card li span:last-child{color:#5AA2FF;font-weight:500;text-align:right}
+.gpill{background:#33314f;color:#F2F1FA;border:0;border-radius:999px;min-height:40px;padding:0 20px;font:500 14px var(--font);cursor:pointer}
+body.light .gpill{background:#ececf0;color:#222}
+
+/* 삼성 기본 화면(흰색): 웰컴, 약관 */
+#light{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .7s ease}
+body.light #light{opacity:1}
+body.light{--ink:#111;--dim:#6a6a6a;--faint:#c4c4c4;color:#111}
+body.light #shade,body.light #note{opacity:0}
+body.light #title{font-weight:500}
+body.light #terms label b{color:#111;font-weight:700}
+body.light #terms hr{border-top-color:#e3e3e3}
+body.light #lang option{background:#fff;color:#111}
+body.light .tbtn{color:#111}
+body.light .touch{background:rgba(0,0,0,.12);border-color:rgba(0,0,0,.1)}
+#terms label small{line-height:1.45}
+/* 손가락 표시 */
+.touch{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14);pointer-events:none;z-index:9;transition:opacity .25s,transform .25s}
+.touch.out{opacity:0;transform:scale(1.25)}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="입자로 가득한 우주 공간"></canvas>
+<canvas id="trace" aria-hidden="true"></canvas>
+<div id="shade"></div>
+<div id="light"></div>
+<div id="note">사전과제 제안 화면 시제품 (예시)</div>
+<div id="head"><div id="icon"></div><div id="title"></div><div id="desc"></div></div>
+<div id="word" role="status"></div>
+<div id="checks" role="status" aria-live="polite"></div>
+<div id="hint" role="status"></div>
+
+<div id="welcome">
+  <div id="langWrap"><select id="lang" aria-label="언어"><option>English</option><option selected>한국어</option><option>עברית</option><option>العربية</option><option>日本語</option></select></div>
+  <button id="start" class="pill" type="button">시작</button>
+</div>
+
+<div id="terms">
+  <label><input type="checkbox" checked required><span>최종 사용자 라이선스 계약<small>이 기기의 소프트웨어를 쓰는 데 필요한 약관입니다.</small><b>자세히</b></span></label>
+  <label><input type="checkbox" checked required><span>개인정보 처리방침<b>자세히</b></span></label>
+  <label><input type="checkbox" checked><span>진단 데이터 보내기 (선택)<b>자세히</b></span></label>
+  <hr>
+  <label><input type="checkbox" id="all" checked><span>모두 동의 (선택 포함)</span></label>
+</div>
+
+<div id="agreeWrap"><button id="agree" class="pill" type="button">동의</button></div>
+<div id="card"><ul id="res" aria-label="저장된 방향"></ul></div>
+
+<div id="bar"><button id="left" class="tbtn" type="button"></button><button id="right" class="pill" type="button">다음</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search);
+const CALM=Q.has('calm')||Q.has('cap');            // 캡처·영상용: 입자를 천천히
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GAIN=CALM?.035:.12, ZGAIN=CALM?.25:.9;
+const cv=$('c');
+
+// ---------- 우주 입자 ----------
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:false,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.autoClear=false;
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(60,1,1,4000);
+const fade=new THREE.Scene(),fcam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+const fmat=new THREE.MeshBasicMaterial({color:0x0d0b26,transparent:true,opacity:CALM?.55:.22,depthTest:false,depthWrite:false});
+fade.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),fmat));
+const N=innerWidth<600?5000:9000,S=900,D=1800;
+const pos=new Float32Array(N*3),col=new Float32Array(N*3);
+for(let i=0;i<N;i++){pos[i*3]=(Math.random()*2-1)*S;pos[i*3+1]=(Math.random()*2-1)*S;pos[i*3+2]=-Math.random()*D;
+  const w=.55+Math.random()*.45,warm=Math.random()<.08;col[i*3]=warm?w*.72:w;col[i*3+1]=warm?w*.66:w;col[i*3+2]=w}
+// 숨쉬기: 별마다 방향·속도·위상이 다른 아주 작은 흔들림과 밝기 변화
+const bph=new Float32Array(N),bw=new Float32Array(N),bdx=new Float32Array(N),bdy=new Float32Array(N),bdz=new Float32Array(N),base=col.slice();
+for(let i=0;i<N;i++){bph[i]=Math.random()*6.283;bw[i]=(.6+Math.random()*.8)*6.283/300;const an=Math.random()*6.283,amp=3+Math.random()*5;
+  bdx[i]=Math.cos(an)*amp*bw[i];bdy[i]=Math.sin(an)*amp*bw[i];bdz[i]=(Math.random()*2-1)*6*bw[i]}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+const sp=document.createElement('canvas');sp.width=sp.height=64;
+{const x=sp.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64)}
+scene.add(new THREE.Points(g,new THREE.PointsMaterial({size:5,map:new THREE.CanvasTexture(sp),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true})));
+function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+let vx=0,vy=0,vz=0,t=0;
+function wrap(v,lo,hi){const r=hi-lo;while(v<lo)v+=r;while(v>hi)v-=r;return v}
+function step(){
+  const a=g.attributes.position.array;R.render(fade,fcam);
+  const n=Math.min(10,Math.max(1,Math.ceil(Math.hypot(vx,vy,vz*.3)/2.5)));
+  for(let s=0;s<n;s++){const fx=vx/n,fy=vy/n,fz=vz/n;
+    for(let i=0;i<N;i++){a[i*3]=wrap(a[i*3]+fx,-S,S);a[i*3+1]=wrap(a[i*3+1]+fy,-S,S);a[i*3+2]=wrap(a[i*3+2]+fz,-D,0)}
+    g.attributes.position.needsUpdate=true;R.clearDepth();R.render(scene,cam)}
+  if(!reduce){const c=g.attributes.color.array;
+    for(let i=0;i<N;i++){const q=i*3,ph=t*bw[i]+bph[i],co=Math.cos(ph);a[q]+=bdx[i]*co;a[q+1]+=bdy[i]*co;a[q+2]+=bdz[i]*co;
+      const tw=.72+.28*(.5+.5*Math.sin(ph*1.7+1.3));c[q]=base[q]*tw;c[q+1]=base[q+1]*tw;c[q+2]=base[q+2]*tw}
+    g.attributes.position.needsUpdate=true;g.attributes.color.needsUpdate=true}
+  const k=reduce?.6:.94;vx*=k;vy*=k;vz*=.92;if(!reduce)vx+=Math.sin(t*.0003)*.002;t++}
+window.__step=step;
+if(window.self!==window.top)document.getElementById('note').style.display='none';
+R.setClearColor(0x0d0b26,1);R.clear();
+let raf=!Q.has('still');(function loop(){if(raf)step();requestAnimationFrame(loop)})();
+
+// ---------- 손 자국 ----------
+const TW=28;
+const TR=$('trace'),tx=TR.getContext('2d');const paths=new Map();
+function sizeT(){const d=Math.min(devicePixelRatio,2);TR.width=innerWidth*d;TR.height=innerHeight*d;tx.setTransform(d,0,0,d,0,0);drawTrace()}
+addEventListener('resize',sizeT);sizeT();
+function drawTrace(){tx.clearRect(0,0,innerWidth,innerHeight);tx.lineCap='round';tx.lineJoin='round';
+  for(const p of paths.values()){if(p.length<2)continue;const a=p[0],b=p[p.length-1];
+    const g=tx.createLinearGradient(a[0],a[1],b[0],b[1]);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,.2)');
+    tx.beginPath();tx.moveTo(a[0],a[1]);for(let i=1;i<p.length;i++)tx.lineTo(p[i][0],p[i][1]);tx.lineWidth=TW;tx.strokeStyle=g;tx.stroke()}}
+
+// ---------- 손가락 표시 ----------
+const dotsEl=new Map();
+function touchOn(id,x,y){let d=dotsEl.get(id);if(!d){d=document.createElement('div');d.className='touch';document.body.appendChild(d);dotsEl.set(id,d)}d.classList.remove('out');d.style.left=x+'px';d.style.top=y+'px'}
+function touchOff(id){const d=dotsEl.get(id);if(!d)return;dotsEl.delete(id);d.classList.add('out');setTimeout(()=>d.remove(),260)}
+
+// ---------- 아이콘 ----------
+const IC={
+ info:'<svg width="34" height="34" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.8"><circle cx="15" cy="15" r="12"/><path d="M15 13.5v7M15 9.2v.3" stroke-linecap="round"/></svg>',
+ lr:'<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15h22M9 10l-5 5 5 5M21 10l5 5-5 5"/></svg>',
+ ud:'<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4v22M10 9l5-5 5 5M10 21l5 5 5-5"/></svg>',
+ zoom:'<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 25l7-7M25 5l-7 7M5 18v7h7M25 12V5h-7"/></svg>',
+ check:'<svg width="34" height="34" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="15" r="12"/><path d="M9.5 15.5l4 4 7-8"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+
+// ---------- 흐름 ----------
+const D_='손이 먼저 가는 쪽으로 밀어 보세요.';
+const steps=[
+ {k:'welcome',icon:'',t:'환영합니다!',d:''},
+ {k:'terms',icon:'info',t:'약관을 확인해 주세요',d:''},
+ {k:'down',icon:'ud',t:'방향 설정',d:D_,key:'아래',rest:'로 화면을 밀어보세요',ax:'y'},
+ {k:'up',icon:'ud',t:'방향 설정',d:D_,key:'위',rest:'로 화면을 밀어보세요',ax:'y',pair:'down'},
+ {k:'next',icon:'lr',t:'방향 설정',d:D_,key:'다음',rest:'으로 화면을 밀어보세요',ax:'x'},
+ {k:'prev',icon:'lr',t:'방향 설정',d:D_,key:'이전',rest:'으로 화면을 밀어보세요',ax:'x',pair:'next'}
+];
+const DIR=new Set(['next','prev','down','up']);
+const LBL={next:'다음',prev:'이전',down:'아래로',up:'위로'};
+const rec={lang:'한국어'};let si=0,mode='flow',busy=false;
+const head=$('head'),title=$('title'),desc=$('desc'),icon=$('icon'),W=$('word'),checks=$('checks'),hint=$('hint'),left=$('left'),right=$('right');
+let wx=0,wy=0;
+function drawWord(){W.style.transform=`translate(calc(-50% + ${wx}px),calc(-50% + ${wy}px))`}
+function setText(el,s){el.textContent='';s.split('\n').forEach((l,i)=>{if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(l))})}
+const CHECK='<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.5 9.5 3.5"/></svg>';
+function arrowLR(w){w=Math.round(w);return '<svg width="'+w+'" height="26" viewBox="0 0 '+w+' 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13H'+(w-3)+'M11 5 3 13l8 8M'+(w-11)+' 5l8 8-8 8"/></svg>'}
+function arrowUD(){return '<svg width="26" height="46" viewBox="0 0 26 46" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v40M5 11l8-8 8 8M5 35l8 8 8-8"/></svg>'}
+function titleW(){const r=document.createRange();r.selectNodeContents(title);return r.getBoundingClientRect().width}
+function show(){const st=steps[si];mode='flow';busy=false;document.body.classList.toggle('light',st.k==='welcome'||st.k==='terms');
+  head.style.display='';icon.innerHTML=st.icon?IC[st.icon]:'';icon.style.display=st.icon?'flex':'none';
+  setText(title,st.t);setText(desc,st.d||'');desc.style.display=st.d?'':'none';
+  icon.classList.toggle('tall',DIR.has(st.k));
+  if(st.icon==='lr')icon.innerHTML=arrowLR(46);else if(st.icon==='ud')icon.innerHTML=arrowUD();
+  head.style.top=st.k==='welcome'?'34vh':'';
+  $('welcome').style.display=st.k==='welcome'?'flex':'none';$('terms').style.display=st.k==='terms'?'flex':'none';
+  W.style.transition='';W.style.opacity='';wx=wy=0;drawWord();W.classList.remove('fadein');
+  if(DIR.has(st.k)){W.innerHTML='<b></b><span></span>';W.firstChild.textContent=st.key;W.lastChild.textContent=st.rest;W.style.visibility='visible';void W.offsetWidth;W.classList.add('fadein')}
+  else{W.style.visibility='hidden';checks.innerHTML=''}
+  paths.clear();drawTrace();hint.textContent='';$('card').style.display='none';
+  $('bar').style.display=(st.k==='welcome'||st.k==='terms')?'none':'flex';right.style.visibility='';$('agreeWrap').style.display=st.k==='terms'?'flex':'none';
+  if(DIR.has(st.k)){$('bar').style.display='none'}
+}
+const NM={L:'왼쪽으로 밀기',R:'오른쪽으로 밀기',U:'위로 밀기',D:'아래로 밀기',wu:'휠을 위로 굴리기',wd:'휠을 아래로 굴리기'};
+const OPP={L:'R',R:'L',U:'D',D:'U',wu:'wd',wd:'wu'};
+function addCheck(k,v){checks.innerHTML='';const c=document.createElement('div');c.className='chk pop';c.innerHTML=CHECK+'<span></span>';c.lastChild.textContent=LBL[k]+' = '+NM[v];checks.appendChild(c);
+  setTimeout(()=>{c.classList.remove('pop');c.style.opacity='1';void c.offsetWidth;c.classList.add('out');setTimeout(()=>c.remove(),460)},1500)}
+// 글자를 민 쪽 화면 밖으로 보내고, 체크를 띄우고, 다음 문구를 그 자리에
+function fly(dir){const far={L:[-innerWidth,0],R:[innerWidth,0],U:[0,-innerHeight*.6],D:[0,innerHeight*.6],wu:[0,innerHeight*.6],wd:[0,-innerHeight*.6]}[dir];
+  W.style.transition='transform .3s cubic-bezier(.55,0,.85,.25),opacity .3s ease-in';wx=far[0];wy=far[1];drawWord();W.style.opacity='0'}
+function record(k,v){rec[k]=v;hint.textContent='';busy=true;fly(v);
+  setTimeout(()=>{si++;if(si<steps.length&&DIR.has(steps[si].k))show();else finish()},si===steps.length-1?1200:520)}
+function go(){si++;if(si<steps.length)show();else finish()}
+function finish(){mode='result';busy=false;document.body.classList.remove('light');W.style.visibility='hidden';checks.innerHTML='';hint.textContent='';paths.clear();drawTrace();
+  head.style.display='';head.style.top='';icon.classList.remove('tall');icon.innerHTML=IC.check;icon.style.display='flex';setText(title,'당신의 방향으로 맞췄어요');desc.style.display='none';
+  rec.next=rec.next||'L';rec.prev=rec.prev||OPP[rec.next];rec.down=rec.down||'U';rec.up=rec.up||OPP[rec.down];
+  $('res').innerHTML=[['아래로',NM[rec.down]],['위로',NM[rec.up]],['다음',NM[rec.next]],['이전',NM[rec.prev]]].map(([a,b])=>'<li><span>'+a+'</span><span>'+b+'</span></li>').join('');
+  $('card').style.display='block';$('bar').style.display='flex';left.className='gpill';left.textContent='다시 하기';left.removeAttribute('aria-label');right.style.display='';right.style.visibility='';right.disabled=false;right.textContent='확인'}
+const WEL={'English':['Welcome!','Start'],'한국어':['환영합니다!','시작'],'עברית':['!ברוכים הבאים','התחלה'],'العربية':['!مرحبًا','بدء'],'日本語':['ようこそ！','開始']};
+$('lang').onchange=e=>{rec.lang=e.target.value;const w=WEL[rec.lang]||WEL['한국어'];if(steps[si].k==='welcome')setText(title,w[0]);$('start').textContent=w[1]};
+$('start').onclick=go;$('agree').onclick=()=>{if(!$('agree').disabled)go()};
+function again(){left.className='tbtn';right.style.display='';si=steps.findIndex(x=>DIR.has(x.k));rec.lang=$('lang').value;for(const k of DIR)delete rec[k];show()}
+right.onclick=()=>{if(right.disabled)return;if(mode==='result'){left.className='tbtn';si=0;rec.lang=$('lang').value;for(const k of DIR)delete rec[k];show()}else go()};
+left.onclick=()=>{if(mode==='result')again();else if(steps[si].k==='terms'){si=0;show()}};
+$('all').onchange=e=>document.querySelectorAll('#terms input').forEach(i=>i.checked=e.target.checked);
+document.querySelectorAll('#terms input:not(#all)').forEach(i=>i.onchange=()=>{const req=[...document.querySelectorAll('#terms input[required]')].every(x=>x.checked);$('agree').disabled=!req;$('all').checked=[...document.querySelectorAll('#terms input:not(#all)')].every(x=>x.checked)});
+show();
+
+// ---------- 입력 ----------
+const pts=new Map();let start=null,pinchLast=0;
+const kNow=()=>mode==='flow'?steps[si].k:mode;
+const pdist=()=>{const v=[...pts.values()];return v.length<2?0:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)};
+function down(e){try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});touchOn(e.pointerId,e.clientX,e.clientY);
+  const k=kNow();if((DIR.has(k)&&!busy)||k==='free'){if(pts.size===1){paths.clear();start={x:e.clientX,y:e.clientY};W.style.transition=''}paths.set(e.pointerId,[[e.clientX,e.clientY]]);drawTrace()}
+  if(pts.size===2)pinchLast=pdist()}
+function move(e){const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;touchOn(e.pointerId,e.clientX,e.clientY);
+  const st=steps[si];
+  if(pts.size>=2){const d=pdist();vz+=(d-pinchLast)*ZGAIN;pinchLast=d}
+  else{vx+=dx*GAIN;vy-=dy*GAIN;   // 별은 손이 민 방향 그대로 (대각선 허용)
+    if(mode==='flow'&&!busy&&start){if(st.ax==='x'){wx=e.clientX-start.x;drawWord()}else if(st.ax==='y'){wy=e.clientY-start.y;drawWord()}}} // 글자는 한 축만
+  if(paths.has(e.pointerId)){paths.get(e.pointerId).push([e.clientX,e.clientY]);drawTrace()}}
+function snapBack(){W.style.transition='transform .4s cubic-bezier(.2,.9,.3,1.3)';wx=wy=0;drawWord()}
+function accept(k,v){const st=steps[si];
+  if(st.pair&&rec[st.pair]===v){hint.textContent=LBL[st.pair]+'과 같은 쪽이에요. 다른 쪽으로 밀어 보세요';snapBack();return false}
+  record(k,v);return true}
+function up(e){if(!pts.has(e.pointerId))return;const was=pts.size;pts.delete(e.pointerId);touchOff(e.pointerId);
+  const k=kNow();if(mode!=='flow'||!DIR.has(k)||busy||was!==1||!start)return;
+  const st=steps[si],dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;
+  if(st.ax==='x'){if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)){snapBack();return}accept(k,dx<0?'L':'R')}
+  else{if(Math.abs(dy)<50||Math.abs(dy)<Math.abs(dx)){snapBack();return}accept(k,dy<0?'U':'D')}}
+cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+// 마우스 휠·트랙패드: 한 번의 동작을 모아서 한 번만 인식, 관성으로 다음 단계가 넘어가지 않게
+let wAcc=0,wTimer=0,wLock=false;
+addEventListener('wheel',e=>{e.preventDefault();const k=kNow(),st=steps[si];
+  vy+=e.deltaY*(CALM?.006:.02);vx-=e.deltaX*(CALM?.006:.02);
+  clearTimeout(wTimer);wTimer=setTimeout(()=>{wAcc=0;wLock=false;if(mode==='flow'&&!busy&&DIR.has(steps[si].k))snapBack()},320);
+  if(mode!=='flow'||!DIR.has(k)||busy||wLock)return;
+  const d=st.ax==='x'?(Math.abs(e.deltaX)>=Math.abs(e.deltaY)?e.deltaX:0):e.deltaY;if(!d)return;
+  wAcc+=d;W.style.transition='';if(st.ax==='x'){wx=Math.max(-innerWidth*.12,Math.min(innerWidth*.12,-wAcc*.6))}else{wy=Math.max(-innerHeight*.06,Math.min(innerHeight*.06,-wAcc*.4))}drawWord();
+  if(Math.abs(wAcc)>90){wLock=true;const v=st.ax==='x'?(wAcc>0?'L':'R'):(wAcc>0?'wd':'wu');wAcc=0;accept(k,v)}},{passive:false});
+// 캡처·영상 도구용
+window.__ui={go,show,finish,rec};
+}
+</script>
+</body>
+</html>
