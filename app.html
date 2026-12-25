@@ -85,6 +85,22 @@ body.light .touch{background:rgba(0,0,0,.12);border-color:rgba(0,0,0,.1)}
 /* 손가락 표시 */
 .touch{position:fixed;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.14);pointer-events:none;z-index:9;transition:opacity .25s,transform .25s}
 .touch.out{opacity:0;transform:scale(1.25)}
+/* 설정 끝: 일반 홈 화면 */
+#home{position:fixed;inset:0;z-index:30;opacity:0;pointer-events:none;transform:scale(1.06);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);color:#fff;font-family:var(--font);
+ background:radial-gradient(110% 60% at 15% 8%,#6d8dff 0%,rgba(109,141,255,0) 58%),radial-gradient(90% 55% at 95% 42%,#b277ec 0%,rgba(178,119,236,0) 62%),radial-gradient(130% 75% at 50% 112%,#27357e 0%,#121540 72%)}
+body.home #home{opacity:1;transform:none;pointer-events:auto}
+.hs-status{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:500 13px var(--font)}
+.hs-status svg{display:block}
+.hs-clock{position:absolute;top:15%;left:0;right:0;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+#hsBig{font-size:68px;font-weight:300;line-height:1;letter-spacing:-.02em}
+#hsDate{font-size:15px;margin-top:10px;opacity:.92}
+.hs-grid,.hs-dock{position:absolute;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);padding:0 16px}
+.hs-grid{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 128px)}
+.hs-dock{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 34px)}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.app i{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.app svg{width:28px;height:28px}
+.hs-nav{position:absolute;bottom:max(12px,calc(env(safe-area-inset-bottom) + 4px));left:50%;width:108px;height:4px;margin-left:-54px;border-radius:2px;background:rgba(255,255,255,.7)}
 </style>
 </head>
 <body>
@@ -114,6 +130,7 @@ body.light .touch{background:rgba(0,0,0,.12);border-color:rgba(0,0,0,.1)}
 <div id="agreeWrap"><button id="agree" class="pill" type="button">동의</button></div>
 <div id="card"><ul id="res" aria-label="저장된 방향"></ul></div>
 
+<div id="home" aria-hidden="true"><div class="hs-status"><span id="hsTime"></span><svg width="62" height="14" viewBox="0 0 62 14" fill="#fff"><rect x="0" y="9" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1"/><path d="M29 12.5l-6.5-6.5a9.2 9.2 0 0 1 13 0z"/><rect x="40" y="2" width="19" height="10" rx="2.6" fill="none" stroke="#fff" stroke-width="1.3"/><rect x="42" y="4" width="13" height="6" rx="1.2"/><rect x="59.8" y="5" width="1.6" height="4" rx=".8"/></svg></div><div class="hs-clock"><div id="hsBig"></div><div id="hsDate"></div></div><div class="hs-grid"><div class="app"><i style="background:#f0597a"><svg fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5L20 18"/><circle cx="15.5" cy="9" r="1.4"/></svg></i><span>갤러리</span></div><div class="app"><i style="background:#1aa595"><svg fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></i><span>캘린더</span></div><div class="app"><i style="background:#5a5fd6"><svg fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>시계</span></div><div class="app"><i style="background:#6f7380"><svg fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/></svg></i><span>설정</span></div></div><div class="hs-dock"><div class="app"><i style="background:#2fb35b"><svg fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg></i></div><div class="app"><i style="background:#3e8bff"><svg fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></i></div><div class="app"><i style="background:#7b5cf0"><svg fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/></svg></i></div><div class="app"><i style="background:#e5484d"><svg fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg></i></div></div><div class="hs-nav"></div></div>
 <div id="bar"><button id="left" class="tbtn" type="button"></button><button id="right" class="pill" type="button">다음</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -245,7 +262,10 @@ const WEL={'English':['Welcome!','Start'],'한국어':['환영합니다!','시�
 $('lang').onchange=e=>{rec.lang=e.target.value;const w=WEL[rec.lang]||WEL['한국어'];if(steps[si].k==='welcome')setText(title,w[0]);$('start').textContent=w[1]};
 $('start').onclick=go;$('agree').onclick=()=>{if(!$('agree').disabled)go()};
 function again(){left.className='tbtn';right.style.display='';si=steps.findIndex(x=>DIR.has(x.k));rec.lang=$('lang').value;for(const k of DIR)delete rec[k];show()}
-right.onclick=()=>{if(right.disabled)return;if(mode==='result'){left.className='tbtn';si=0;rec.lang=$('lang').value;for(const k of DIR)delete rec[k];show()}else go()};
+function goHome(){mode='home';const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');
+  $('hsTime').textContent=h+':'+m;$('hsBig').textContent=h+':'+m;$('hsDate').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';
+  $('home').setAttribute('aria-hidden','false');document.body.classList.add('home')}
+right.onclick=()=>{if(right.disabled)return;if(mode==='result')goHome();else go()};
 left.onclick=()=>{if(mode==='result')again();else if(steps[si].k==='terms'){si=0;show()}};
 $('all').onchange=e=>document.querySelectorAll('#terms input').forEach(i=>i.checked=e.target.checked);
 document.querySelectorAll('#terms input:not(#all)').forEach(i=>i.onchange=()=>{const req=[...document.querySelectorAll('#terms input[required]')].every(x=>x.checked);$('agree').disabled=!req;$('all').checked=[...document.querySelectorAll('#terms input:not(#all)')].every(x=>x.checked)});
@@ -285,7 +305,7 @@ addEventListener('wheel',e=>{e.preventDefault();const k=kNow(),st=steps[si];
   wAcc+=d;W.style.transition='';if(st.ax==='x'){wx=Math.max(-innerWidth*.12,Math.min(innerWidth*.12,-wAcc*.6))}else{wy=Math.max(-innerHeight*.06,Math.min(innerHeight*.06,-wAcc*.4))}drawWord();
   if(Math.abs(wAcc)>90){wLock=true;const v=st.ax==='x'?(wAcc>0?'L':'R'):(wAcc>0?'wd':'wu');wAcc=0;accept(k,v)}},{passive:false});
 // 캡처·영상 도구용
-window.__ui={go,show,finish,rec};
+window.__ui={go,show,finish,rec,goHome};
 }
 </script>
 </body>
