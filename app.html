@@ -23,10 +23,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #icon{min-height:34px;display:flex;justify-content:center;align-items:flex-end;margin-bottom:18px;color:var(--blue)}
 #icon.tall{height:46px}
 #icon svg{display:block}
-#title{font-size:clamp(24px,6.6vw,30px);font-weight:500;line-height:1.32;letter-spacing:-.01em;transition:opacity .3s}
-#desc{font-size:14px;color:var(--dim);margin-top:12px;line-height:1.5;transition:opacity .3s}
+#title{font-size:clamp(26px,7.2vw,32px);font-weight:500;line-height:1.32;letter-spacing:-.01em;transition:opacity .3s}
+#desc{font-size:16.5px;color:var(--dim);margin-top:12px;line-height:1.5;transition:opacity .3s}
 /* 가운데 단어 */
-#word{position:fixed;left:50%;top:50%;font-size:clamp(21px,6.2vw,28px);font-weight:500;font-family:"Noto Sans KR",var(--font);letter-spacing:-.02em;white-space:nowrap;pointer-events:none;will-change:transform,opacity;text-shadow:0 0 24px var(--bg);visibility:hidden;transform:translate(-50%,-50%)}
+#word{position:fixed;left:50%;top:50%;font-size:clamp(22px,6.6vw,30px);font-weight:500;font-family:"Noto Sans KR",var(--font);letter-spacing:-.02em;white-space:nowrap;pointer-events:none;will-change:transform,opacity;text-shadow:0 0 24px var(--bg);visibility:hidden;transform:translate(-50%,-50%)}
 #word b{font-weight:700;font-size:1.32em;letter-spacing:-.03em}
 #word.fadein{animation:fadein .45s ease-out both}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
@@ -36,18 +36,18 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .chk.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.35) both}
 .chk.out{opacity:0!important;transform:translateY(-4px) scale(.96)}
 @keyframes pop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
-#hint{position:fixed;left:50%;top:57%;transform:translateX(-50%);font-size:13px;color:var(--dim);pointer-events:none;text-align:center;width:88%;min-height:1.5em}
+#hint{position:fixed;left:50%;top:57%;transform:translateX(-50%);font-size:15px;color:var(--dim);pointer-events:none;text-align:center;width:88%;min-height:1.5em}
 /* 하단 바 */
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:12px 18px max(22px,calc(env(safe-area-inset-bottom) + 12px))}
 .tbtn{background:none;border:0;color:var(--ink);font:500 15px var(--font);min-height:44px;padding:0 10px;cursor:pointer;display:flex;align-items:center;gap:4px}
 .tbtn svg{width:22px;height:22px}
-.pill{background:var(--blue);color:#fff;border:0;border-radius:999px;min-height:40px;min-width:78px;padding:0 20px;font:700 14.5px var(--font);cursor:pointer;transition:background .2s,color .2s}
+.pill{background:var(--blue);color:#fff;border:0;border-radius:999px;min-height:46px;min-width:84px;padding:0 22px;font:700 16.5px var(--font);cursor:pointer;transition:background .2s,color .2s}
 .pill:disabled{background:#24224a;color:#5f5c88;cursor:default}
 button:focus-visible,select:focus-visible{outline:2px solid var(--body);outline-offset:3px}
 /* 환영 */
 #welcome{position:fixed;left:0;right:0;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 56px);display:none;flex-direction:column;align-items:center;gap:22px}
 #langWrap{position:relative}
-#lang{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--ink);font:500 16px var(--font);padding:6px 26px 6px 6px;cursor:pointer}
+#lang{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--ink);font:500 18px var(--font);padding:6px 26px 6px 6px;cursor:pointer}
 #lang option{background:#1b1940;color:var(--ink)}
 #langWrap::after{content:'';position:absolute;right:6px;top:50%;width:0;height:0;border:5px solid transparent;border-top-color:var(--ink);transform:translateY(-25%);pointer-events:none}
 #welcome .pill,#agreeWrap .pill{min-width:200px}
@@ -55,9 +55,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--body);outline-
 #links{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:6px;font-size:13px;color:var(--dim)}
 /* 약관 */
 #terms{position:fixed;left:50%;top:29%;transform:translateX(-50%);width:min(340px,86vw);display:none;flex-direction:column;gap:2px}
-#terms label{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;cursor:pointer;font-size:14px;line-height:1.4}
-#terms label small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
-#terms label b{display:block;font-weight:500;color:var(--blue);font-size:12px;margin-top:4px;text-decoration:underline}
+#terms label{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;cursor:pointer;font-size:16px;line-height:1.4}
+#terms label small{display:block;color:var(--dim);font-size:13.5px;margin-top:3px}
+#terms label b{display:block;font-weight:500;color:var(--blue);font-size:13.5px;margin-top:4px;text-decoration:underline}
 #terms input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--faint);flex:none;margin:0;display:grid;place-items:center;cursor:pointer}
 #terms input:checked{background:var(--blue);border-color:var(--blue)}
 #terms input:checked::after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
@@ -65,9 +65,9 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--body);outline-
 /* 결과 */
 #card{position:fixed;left:50%;top:31%;transform:translateX(-50%);width:min(340px,86vw);display:none}
 #card ul{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.1)}
-#card li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:16px}
+#card li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:18px}
 #card li span:last-child{color:#5AA2FF;font-weight:500;text-align:right}
-.gpill{background:#33314f;color:#F2F1FA;border:0;border-radius:999px;min-height:40px;padding:0 20px;font:500 14px var(--font);cursor:pointer}
+.gpill{background:#33314f;color:#F2F1FA;border:0;border-radius:999px;min-height:46px;padding:0 22px;font:500 16px var(--font);cursor:pointer}
 body.light .gpill{background:#ececf0;color:#222}
 
 /* 삼성 기본 화면(흰색): 웰컴, 약관 */
