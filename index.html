@@ -34,7 +34,14 @@ html,body{margin:0;height:100%;background:radial-gradient(120% 90% at 50% 0%,#22
 </head>
 <body>
 <div class="stage">
-  <div class="phone"><div class="bezel"><div class="screen"><span class="cam"></span><iframe id="app" src="app.html" title="당신의 방향 시제품" allow="fullscreen"></iframe></div></div></div>
+  <div class="phone"><div class="bezel"><div class="screen"><span class="cam"></span><iframe id="app" src="app.html?v=3" title="당신의 방향 시제품" allow="fullscreen"></iframe></div></div></div>
 </div>
+<script>
+// 폰 틀 밖에서 휠·트랙패드를 써도 시제품이 받도록 넘겨 줌
+(()=>{const f=document.getElementById('app');
+addEventListener('wheel',e=>{const w=f.contentWindow;if(!w)return;e.preventDefault();
+  w.dispatchEvent(new w.WheelEvent('wheel',{deltaX:e.deltaX,deltaY:e.deltaY,deltaMode:e.deltaMode,bubbles:true,cancelable:true}))},{passive:false});
+})();
+</script>
 </body>
 </html>
