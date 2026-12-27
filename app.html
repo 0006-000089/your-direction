@@ -106,6 +106,8 @@ body.home #home{opacity:1;transform:none;pointer-events:auto}
 .pill.pressed{box-shadow:inset 0 0 0 999px rgba(0,0,0,.16)}
 .gpill.pressed{box-shadow:inset 0 0 0 999px rgba(255,255,255,.12)}
 body.light .gpill.pressed{box-shadow:inset 0 0 0 999px rgba(0,0,0,.1)}
+
+#card{top:27%;width:88vw}#card ul{background:rgba(5,6,16,.28);border-radius:16px;padding:0 16px}#card li{font-size:25px;padding:20px 2px;color:#fff;font-weight:500}#card li:last-child{border-bottom:none}#card li span:last-child{color:#6FE3FF;font-weight:700}body.result #c{opacity:.72}
 </style>
 </head>
 <body>
@@ -222,10 +224,10 @@ const D_='손이 먼저 가는 쪽으로 밀어 보세요.';
 const steps=[
  {k:'welcome',icon:'',t:'환영합니다!',d:''},
  {k:'terms',icon:'info',t:'약관을 확인해 주세요',d:''},
- {k:'down',icon:'ud',t:'방향 설정',d:D_,key:'아래',rest:'로 화면을 밀어보세요',ax:'y'},
- {k:'up',icon:'ud',t:'방향 설정',d:D_,key:'위',rest:'로 화면을 밀어보세요',ax:'y',pair:'down'},
- {k:'next',icon:'lr',t:'방향 설정',d:D_,key:'다음',rest:'으로 화면을 밀어보세요',ax:'x'},
- {k:'prev',icon:'lr',t:'방향 설정',d:D_,key:'이전',rest:'으로 화면을 밀어보세요',ax:'x',pair:'next'}
+ {k:'down',icon:'ud',t:'방향 설정',d:D_,key:'아래',rest:'로 화면을 밀어 보세요',ax:'y'},
+ {k:'up',icon:'ud',t:'방향 설정',d:D_,key:'위',rest:'로 화면을 밀어 보세요',ax:'y',pair:'down'},
+ {k:'next',icon:'lr',t:'방향 설정',d:D_,key:'다음',rest:'으로 화면을 밀어 보세요',ax:'x'},
+ {k:'prev',icon:'lr',t:'방향 설정',d:D_,key:'이전',rest:'으로 화면을 밀어 보세요',ax:'x',pair:'next'}
 ];
 const DIR=new Set(['next','prev','down','up']);
 const LBL={next:'다음',prev:'이전',down:'아래로',up:'위로'};
@@ -262,7 +264,7 @@ function fly(dir){const far={L:[-innerWidth,0],R:[innerWidth,0],U:[0,-innerHeigh
 function record(k,v){rec[k]=v;hint.textContent='';busy=true;fly(v);
   setTimeout(()=>{si++;if(si<steps.length&&DIR.has(steps[si].k))show();else finish()},si===steps.length-1?1200:520)}
 function go(){si++;if(si<steps.length)show();else finish()}
-function finish(){mode='result';busy=false;document.body.classList.remove('light');W.style.visibility='hidden';checks.innerHTML='';hint.textContent='';paths.clear();drawTrace();
+function finish(){mode='result';busy=false;document.body.classList.add('result');document.body.classList.remove('light');W.style.visibility='hidden';checks.innerHTML='';hint.textContent='';paths.clear();drawTrace();
   head.style.display='';head.style.top='';icon.classList.remove('tall');icon.innerHTML=IC.check;icon.style.display='flex';setText(title,'당신의 방향으로 맞췄어요');desc.style.display='none';
   rec.next=rec.next||'L';rec.prev=rec.prev||OPP[rec.next];rec.down=rec.down||'U';rec.up=rec.up||OPP[rec.down];
   $('res').innerHTML=[['아래로',NM[rec.down]],['위로',NM[rec.up]],['다음',NM[rec.next]],['이전',NM[rec.prev]]].map(([a,b])=>'<li><span>'+a+'</span><span>'+b+'</span></li>').join('');
@@ -270,8 +272,8 @@ function finish(){mode='result';busy=false;document.body.classList.remove('light
 const WEL={'English':['Welcome!','Start'],'한국어':['환영합니다!','시작'],'עברית':['!ברוכים הבאים','התחלה'],'العربية':['!مرحبًا','بدء'],'日本語':['ようこそ！','開始']};
 $('lang').onchange=e=>{rec.lang=e.target.value;const w=WEL[rec.lang]||WEL['한국어'];if(steps[si].k==='welcome')setText(title,w[0]);$('start').textContent=w[1]};
 $('start').onclick=go;$('agree').onclick=()=>{if(!$('agree').disabled)go()};
-function again(){left.className='tbtn';right.style.display='';si=steps.findIndex(x=>DIR.has(x.k));rec.lang=$('lang').value;for(const k of DIR)delete rec[k];show()}
-function goHome(){mode='home';const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');
+function again(){document.body.classList.remove('result');left.className='tbtn';right.style.display='';si=steps.findIndex(x=>DIR.has(x.k));rec.lang=$('lang').value;for(const k of DIR)delete rec[k];show()}
+function goHome(){mode='home';document.body.classList.remove('result');const d=new Date(),h=d.getHours()%12||12,m=String(d.getMinutes()).padStart(2,'0');
   $('hsTime').textContent=h+':'+m;$('hsBig').textContent=h+':'+m;$('hsDate').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';
   $('home').setAttribute('aria-hidden','false');document.body.classList.add('home')}
 right.onclick=()=>{if(right.disabled)return;if(mode==='result')goHome();else go()};
