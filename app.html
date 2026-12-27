@@ -107,7 +107,7 @@ body.home #home{opacity:1;transform:none;pointer-events:auto}
 .gpill.pressed{box-shadow:inset 0 0 0 999px rgba(255,255,255,.12)}
 body.light .gpill.pressed{box-shadow:inset 0 0 0 999px rgba(0,0,0,.1)}
 
-#card{top:27%;width:88vw}#card ul{background:rgba(5,6,16,.28);border-radius:16px;padding:0 16px}#card li{font-size:25px;padding:20px 2px;color:#fff;font-weight:500}#card li:last-child{border-bottom:none}#card li span:last-child{color:#6FE3FF;font-weight:700}body.result #c{opacity:.72}
+#card{top:27%;width:90vw}#card ul{background:rgba(5,6,16,.28);border-radius:16px;padding:0 4vw}#card li{font-size:clamp(13px,6.07vw,25px);padding:4.85vw 2px;color:#fff;font-weight:500;white-space:nowrap;gap:3vw}body.result #title{font-size:clamp(18px,7.28vw,30px);white-space:nowrap}#card li:last-child{border-bottom:none}#card li span:last-child{color:#6FE3FF;font-weight:700}body.result #c{opacity:.72}
 </style>
 </head>
 <body>
@@ -301,7 +301,7 @@ function accept(k,v){const st=steps[si];
   if(st.pair&&rec[st.pair]===v){hint.textContent=LBL[st.pair]+'과 같은 쪽이에요. 다른 쪽으로 밀어 보세요';snapBack();return false}
   record(k,v);return true}
 // 살짝 밀어도 넘어가게: 22px 이상, 또는 짧게 튕기면 인정. 옆 방향이 조금 섞여도 괜찮음
-let swT=999;function okSw(a,b){const t=Math.max(1,swT);const A=Math.abs(a),B=Math.abs(b);return A>=B*.7&&(A>=22||(A>=10&&A/t>.35))}
+let swT=999;function okSw(a,b){const t=Math.max(1,swT);const A=Math.abs(a),B=Math.abs(b);return A>=B*.5&&(A>=12||(A>=6&&A/t>.25))}
 function up(e){if(!pts.has(e.pointerId))return;const was=pts.size;pts.delete(e.pointerId);touchOff(e.pointerId);
   const k=kNow();if(mode!=='flow'||!DIR.has(k)||busy||was!==1||!start)return;
   const st=steps[si],dx=e.clientX-start.x,dy=e.clientY-start.y;swT=performance.now()-start.t;start=null;
@@ -314,9 +314,9 @@ addEventListener('wheel',e=>{e.preventDefault();const k=kNow(),st=steps[si];
   vy+=e.deltaY*(CALM?.006:.02);vx-=e.deltaX*(CALM?.006:.02);
   clearTimeout(wTimer);wTimer=setTimeout(()=>{wAcc=0;wLock=false;if(mode==='flow'&&!busy&&DIR.has(steps[si].k))snapBack()},320);
   if(mode!=='flow'||!DIR.has(k)||busy||wLock)return;
-  const d=st.ax==='x'?(Math.abs(e.deltaX)>=Math.abs(e.deltaY)?e.deltaX:0):e.deltaY;if(!d)return;
+  const M=e.deltaMode===1?16:e.deltaMode===2?400:1,ex=e.deltaX*M,ey=e.deltaY*M;const d=st.ax==='x'?(Math.abs(ex)>=Math.abs(ey)*.5?ex:0):ey;if(!d)return;
   wAcc+=d;W.style.transition='';if(st.ax==='x'){wx=Math.max(-innerWidth*.12,Math.min(innerWidth*.12,-wAcc*.6))}else{wy=Math.max(-innerHeight*.06,Math.min(innerHeight*.06,-wAcc*.4))}drawWord();
-  if(Math.abs(wAcc)>45){wLock=true;const v=st.ax==='x'?(wAcc>0?'L':'R'):(wAcc>0?'wd':'wu');wAcc=0;accept(k,v)}},{passive:false});
+  if(Math.abs(wAcc)>10){wLock=true;const v=st.ax==='x'?(wAcc>0?'L':'R'):(wAcc>0?'wd':'wu');wAcc=0;accept(k,v)}},{passive:false});
 // 캡처·영상 도구용
 window.__ui={go,show,finish,rec,goHome};
 }
